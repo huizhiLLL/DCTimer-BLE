@@ -18,7 +18,6 @@ import android.database.Cursor;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.hardware.*;
-import android.location.LocationManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
@@ -226,7 +225,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private static final int REQUEST_EXPORT_SCRAMBLE = 12;
     private static final int REQUEST_BLE_PERMISSION = 6;
     private static final int REQUEST_ENABLE_BLUETOOTH = 13;
-    private static final int ANDROID_API_S = 31;
     private static final int SMART_CUBE_CORRECTION_LIMIT = 10;
     private static final int STATS_MIN_TEXT_SIZE_SP = 16;
     private static final int STATS_MAX_TEXT_SIZE_SP = 30;
@@ -238,8 +236,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private static final int SMART_CUBE_IMMERSIVE_PHASE_MAX_SP = 36;
     private static final float SMART_CUBE_IMMERSIVE_PHASE_TIMER_RATIO = 0.32f;
     private static final long SMART_CUBE_RESTORE_HINT_INTERVAL_MS = 5000L;
-    private static final String PERMISSION_BLUETOOTH_SCAN = "android.permission.BLUETOOTH_SCAN";
-    private static final String PERMISSION_BLUETOOTH_CONNECT = "android.permission.BLUETOOTH_CONNECT";
     private static final String SOLVED_FACELET = "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
     private static final int[] VIBRATE_TIME = {30, 50, 80, 150, 240};
     private static final int[] ITEMS_ID = {R.array.opt_enter_time, R.array.opt_timer_update, R.array.opt_accuracy, R.array.opt_multi_phase,
@@ -1337,42 +1333,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         return true;
     }
 
-    private String[] getBlePermissions() {
-        if (Build.VERSION.SDK_INT >= ANDROID_API_S) {
-            return new String[] {
-                    PERMISSION_BLUETOOTH_SCAN,
-                    PERMISSION_BLUETOOTH_CONNECT,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-            };
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return new String[] { Manifest.permission.ACCESS_FINE_LOCATION };
-        }
-        return new String[0];
-    }
-
-    private boolean hasPermissions(String[] permissions) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        for (String permission : permissions) {
-            if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private boolean ensureBlePermissions() {
         return ensureBlePermissions(false, false);
     }
 
     private boolean ensureBlePermissions(boolean openDialogAfterPermission, boolean startScanAfterPermission) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        String[] blePermissions = getBlePermissions();
-        if (blePermissions.length == 0 || hasPermissions(blePermissions)) {
+        String[] blePermissions = BlePermissions.getRequiredPermissions();
+        if (BlePermissions.areGranted(this, blePermissions)) {
             clearPendingBlePermissionAction();
             return true;
         }
@@ -1404,26 +1371,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private void clearPendingBleEnableAction() {
         pendingBleDialogAfterBluetoothEnable = false;
-    }
-
-    private boolean isLocationServiceEnabled() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        if (locationManager == null) {
-            return false;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return locationManager.isLocationEnabled();
-        }
-        try {
-            int mode = Settings.Secure.getInt(getContentResolver(), Settings.Secure.LOCATION_MODE);
-            return mode != Settings.Secure.LOCATION_MODE_OFF;
-        } catch (Settings.SettingNotFoundException e) {
-            return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                    || locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-        }
     }
 
     private void showLocationServiceDisabledHint() {
@@ -1518,7 +1465,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             Toast.makeText(context, R.string.ble_not_supported, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!isLocationServiceEnabled()) {
+        if (!BlePermissions.isLocationReadyForScan(this)) {
             showLocationServiceDisabledHint();
             return;
         }

@@ -18,6 +18,7 @@
 - `compileSdk / targetSdk`：`35`
 - 文件导入导出、打乱导入导出、背景图选择：`SAF / Uri`
 - release 签名：`key.properties` 或 `-P` 参数注入
+- BLE 扫描在 Android 12 及以上只申请「附近设备」权限，关闭系统定位也可发起扫描；Android 6–11 仍需精确定位权限并开启系统定位。权限弹窗及各型号硬件扫描待真机验证。
 
 ## 已接入硬件
 

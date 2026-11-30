@@ -1,6 +1,5 @@
 package com.dctimer.activity;
 
-import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
@@ -10,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -19,7 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -44,6 +41,7 @@ import com.dctimer.APP;
 import com.dctimer.R;
 import com.dctimer.model.BLEDevice;
 import com.dctimer.model.SmartCubeTraining;
+import com.dctimer.util.BlePermissions;
 import com.dctimer.util.GanRobotBleClient;
 import com.dctimer.util.GanRobotController;
 import com.dctimer.util.GanRobotExecutor;
@@ -438,17 +436,17 @@ public class GanRobotActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.ble_not_supported, Toast.LENGTH_SHORT).show();
             return;
         }
+        String[] permissions = BlePermissions.getRequiredPermissions();
+        if (!BlePermissions.areGranted(this, permissions)) {
+            ActivityCompat.requestPermissions(this, permissions, REQUEST_BLE_PERMISSION);
+            return;
+        }
         if (!bluetoothAdapter.isEnabled()) {
             Intent intent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
             startActivityForResult(intent, REQUEST_ENABLE_BLUETOOTH);
             return;
         }
-        String[] permissions = getBlePermissions();
-        if (permissions.length > 0 && !hasPermissions(permissions)) {
-            ActivityCompat.requestPermissions(this, permissions, REQUEST_BLE_PERMISSION);
-            return;
-        }
-        if (!isLocationEnabled()) {
+        if (!BlePermissions.isLocationReadyForScan(this)) {
             Toast.makeText(this, R.string.ble_location_disabled, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -851,51 +849,6 @@ public class GanRobotActivity extends AppCompatActivity {
         return String.valueOf(face);
     }
 
-    private String[] getBlePermissions() {
-        if (Build.VERSION.SDK_INT >= 31) {
-            return new String[] {
-                    Manifest.permission.BLUETOOTH_SCAN,
-                    Manifest.permission.BLUETOOTH_CONNECT,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-            };
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return new String[] { Manifest.permission.ACCESS_FINE_LOCATION };
-        }
-        return new String[0];
-    }
-
-    private boolean hasPermissions(String[] permissions) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        for (String permission : permissions) {
-            if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean isLocationEnabled() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        try {
-            LocationManager manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-            if (manager == null) {
-                return false;
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                return manager.isLocationEnabled();
-            }
-            return manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                    || manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     public static void postOnMainThread(Runnable r) {
         autoConnectHandler.post(r);
     }
@@ -959,7 +912,7 @@ public class GanRobotActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_BLE_PERMISSION) {
+        if (requestCode == REQUEST_BLE_PERMISSION && grantResults.length > 0) {
             for (int grantResult : grantResults) {
                 if (grantResult != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(this, R.string.permission_deny, Toast.LENGTH_SHORT).show();

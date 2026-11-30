@@ -20,6 +20,8 @@
 
 ## 蓝牙协议边界
 
+- `BlePermissions` 统一计时设备和 GAN Robot（手动扫描和自动连接）的权限规则。Android 12 及以上使用 `BLUETOOTH_SCAN`（`neverForLocation`）和 `BLUETOOTH_CONNECT`，Android 6–11 才检查精确定位权限与系统定位开关。
+
 ### 智能魔方
 
 - 智能魔方协议统一收口到 `SmartCubeProtocol`。

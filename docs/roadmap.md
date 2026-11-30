@@ -32,7 +32,7 @@
 - 已将 `compileSdk / targetSdk` 提升到 `35`。
 - 文件导入导出、打乱导入导出、背景图选择已迁移到 `SAF / Uri`。
 - 旧 `FileSelectorDialog`、APK 自更新入口、安装权限与 `FileProvider` 已退出主线。
-- BLE 权限链按 Android 新权限模型和定位兼容模式收口。
+- BLE 权限按 Android 版本划分，Android 12 起仅使用附近设备权限，定位兼容逻辑保留给 Android 6–11。
 
 ### Release 打包
 

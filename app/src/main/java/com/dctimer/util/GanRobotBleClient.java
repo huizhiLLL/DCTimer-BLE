@@ -1,6 +1,5 @@
 package com.dctimer.util;
 
-import android.Manifest;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothGattCharacteristic;
@@ -14,15 +13,11 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.location.LocationManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.widget.Toast;
-
-import androidx.core.content.ContextCompat;
 
 import com.dctimer.APP;
 import com.dctimer.R;
@@ -339,49 +334,8 @@ public final class GanRobotBleClient {
     private static boolean canAcceptAutoConnectDevice(Context context) {
         return isAutoConnectEnabled(context)
                 && !hasGatt()
-                && hasAutoConnectPermissions(context)
-                && isLocationEnabled(context);
-    }
-
-    private static boolean hasAutoConnectPermissions(Context context) {
-        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        String[] permissions;
-        if (Build.VERSION.SDK_INT >= 31) {
-            permissions = new String[] {
-                    Manifest.permission.BLUETOOTH_SCAN,
-                    Manifest.permission.BLUETOOTH_CONNECT,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-            };
-        } else {
-            permissions = new String[] { Manifest.permission.ACCESS_FINE_LOCATION };
-        }
-        for (String permission : permissions) {
-            if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean isLocationEnabled(Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return true;
-        }
-        try {
-            LocationManager manager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-            if (manager == null) {
-                return false;
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                return manager.isLocationEnabled();
-            }
-            return manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                    || manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-        } catch (Exception e) {
-            return false;
-        }
+                && BlePermissions.areGranted(context, BlePermissions.getRequiredPermissions())
+                && BlePermissions.isLocationReadyForScan(context);
     }
 
     private static void resetAutoConnection() {
