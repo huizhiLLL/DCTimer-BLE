@@ -26,7 +26,12 @@ import androidx.annotation.NonNull;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.core.widget.TextViewCompat;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -260,10 +265,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         int savedAppLanguage = sp.getInt("applang", 0);
         if (savedAppLanguage < 0 || savedAppLanguage > 3) savedAppLanguage = 0;
         APP.applyAppLanguage(savedAppLanguage);
-        Window window = getWindow();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {    //5.0
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        }
         setContentView(R.layout.activity_main);
         context = this;
         app = getInstance();
@@ -313,6 +314,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         navigationView = findViewById(R.id.nav_view);  //导航栏
         navigationView.setNavigationItemSelectedListener(this);
         frame = findViewById(R.id.main_layout);
+        setupEdgeToEdge();
         frame.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left, height = bottom - top;
             if (width > 0 && height > 0 && (width != oldRight - oldLeft || height != oldBottom - oldTop)) {
@@ -350,7 +352,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         });
         if (useBgcolor) {
             setBackgroundColor();
-        } else setBackground();
+        } else {
+            updateSystemBarAppearance(APP.getBackgroundColor());
+            setBackground();
+        }
 
         RadioGroup radioTab = findViewById(R.id.radio_tab);
         radioTab.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -4730,29 +4735,54 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         return shouldUseSmartCubeImmersiveLayout();
     }
 
+    private void setupEdgeToEdge() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+        Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams attributes = window.getAttributes();
+            attributes.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(attributes);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(frame, (view, insets) -> {
+            Insets safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            // 背景绘制到窗口边缘，只有子控件避开系统栏与屏幕缺口。
+            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+            return insets;
+        });
+    }
+
+    private void updateSystemBarAppearance(int color) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+        Window window = getWindow();
+        boolean lightBackground = Utils.grayScale(color) > 200;
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, frame);
+        controller.setAppearanceLightStatusBars(lightBackground);
+        controller.setAppearanceLightNavigationBars(lightBackground);
+
+        // 仍使用白色系统栏图标的旧系统，在浅色背景上保留对比度。
+        int scrim = 0x66000000;
+        window.setStatusBarColor(Build.VERSION.SDK_INT < Build.VERSION_CODES.M && lightBackground
+                ? scrim : Color.TRANSPARENT);
+        window.setNavigationBarColor(Build.VERSION.SDK_INT < Build.VERSION_CODES.O && lightBackground
+                ? scrim : Color.TRANSPARENT);
+    }
+
     public void setBackgroundColor() {
         int color = APP.getBackgroundColor();
         frame.setBackgroundColor(color);
         updateNavigationBackground();
-        int gray = Utils.grayScale(color);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {   //6.0
-            int visibility = gray > 200 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && gray > 200) {
-                visibility |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-            getWindow().getDecorView().setSystemUiVisibility(visibility);
-            getWindow().setStatusBarColor(color);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                getWindow().setNavigationBarColor(color);
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) { //5.0
-            if (gray > 200) {
-                getWindow().setStatusBarColor(0x44000000);
-            } else {
-                getWindow().setStatusBarColor(color);
-            }
-            getWindow().setNavigationBarColor(color);
-        }
+        updateSystemBarAppearance(color);
     }
 
     public void setBackground() {
