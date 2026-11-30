@@ -473,8 +473,14 @@
         <item>Bottom</item>
     </string-array>
 
+    <string-array name="opt_sidebar_website">
+        <item>In app</item>
+        <item>Default browser</item>
+    </string-array>
+
     <array name="item_interface">
         <item>Navigation position</item>
+        <item>Sidebar website links</item>
         <item>Language</item>
         <item>Timer font</item>
         <item>Timer size</item>

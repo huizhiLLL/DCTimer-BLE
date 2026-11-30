@@ -85,6 +85,7 @@ public class SettingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     public static final int ST_APP_LANGUAGE = 63;
     public static final int ST_NAVIGATION_POSITION = 64;
     public static final int ST_SMART_AUTO_GYRO_CALIBRATION = 65;
+    public static final int ST_SIDEBAR_WEBSITE = 66;
     private MainActivity dct;
     private Map<Integer, String> headers;
     private List<Map<String, Object>> cells;
@@ -249,6 +250,9 @@ public class SettingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     break;
                 case ST_NAVIGATION_POSITION:
                     map.put("detail", dct.getResources().getStringArray(R.array.opt_navigation_position)[navigationPosition]);
+                    break;
+                case ST_SIDEBAR_WEBSITE:
+                    map.put("detail", dct.getResources().getStringArray(R.array.opt_sidebar_website)[sidebarWebsiteMode]);
                     break;
                 case ST_APP_LANGUAGE:    //应用语言
                     map.put("detail", dct.getResources().getStringArray(R.array.opt_app_language)[appLanguage]);

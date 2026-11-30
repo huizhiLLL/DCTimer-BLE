@@ -466,8 +466,14 @@
         <item>底部</item>
     </string-array>
 
+    <string-array name="opt_sidebar_website">
+        <item>應用程式內</item>
+        <item>預設瀏覽器</item>
+    </string-array>
+
     <array name="item_interface">
         <item>導覽列位置</item>
+        <item>側邊欄網站跳轉</item>
         <item>語言</item>
         <item>計時器字型</item>
         <item>計時器字型大小</item>

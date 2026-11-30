@@ -113,6 +113,7 @@ public class APP extends Application {
     public static int smartCubeLayoutMode;
     public static int appLanguage;
     public static int navigationPosition;
+    public static int sidebarWebsiteMode;
 
     @Override
     public void onCreate() {
@@ -243,6 +244,7 @@ public class APP extends Application {
         samplingRate = sp.getInt("srate", 44100);
         dataFormat = sp.getInt("dform", AudioFormat.ENCODING_PCM_8BIT);
         navigationPosition = sp.getInt("navpos", 0) == 1 ? 1 : 0;
+        sidebarWebsiteMode = sp.getInt("sidebarweb", 0) == 1 ? 1 : 0;
         appLanguage = sp.getInt("applang", 0);
         if (appLanguage < 0 || appLanguage > 3) appLanguage = 0;
         applyAppLanguage(appLanguage);
@@ -288,6 +290,7 @@ public class APP extends Application {
         smartCubeSize = 220; smartCubeGyroFollow = true; smartCubeAutoGyroCalibration = true; smartCubeLayoutMode = 0;
         appLanguage = 0; applyAppLanguage(appLanguage);
         navigationPosition = 0;
+        sidebarWebsiteMode = 0;
     }
 
     public static void applyAppLanguage(int language) {

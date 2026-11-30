@@ -290,4 +290,5 @@
     <string name="solve_stats_execution">Exec(s)</string>
     <string name="solve_stats_moves">Moves</string>
     <string name="solve_stats_tps">TPS</string>
+    <string name="sidebar_website_no_browser">No browser available</string>
 </resources>

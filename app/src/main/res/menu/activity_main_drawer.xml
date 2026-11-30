@@ -46,6 +46,10 @@
                 android:title="World Cube Association" />
 
             <item
+                android:id="@+id/nav_cuberoot"
+                android:title="CubeRoot" />
+
+            <item
                 android:id="@+id/nav_cubing"
                 android:title="Cubing China" />
         </menu>

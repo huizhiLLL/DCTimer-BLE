@@ -482,10 +482,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 new int[5], new Object[] {"", "", "", "", itemStr[7][megaColorScheme]}, new int[5],
                 new int[] {ST_SCHEME_NNN, ST_SCHEME_PYR, ST_SCHEME_SQ1, ST_SCHEME_SKEWB, ST_MEGA_SCHEME});
         Utils.addSection(headers, cells, getString(R.string.title_interface), getResources().getStringArray(R.array.item_interface),
-                new int[] {0, 0, 0, 2, 0, 0, 0, 1, 2, 0, 0, 0},
-                new Object[] {getResources().getStringArray(R.array.opt_navigation_position)[navigationPosition], getResources().getStringArray(R.array.opt_app_language)[appLanguage], itemStr[8][timerFont], String.valueOf(timerSize), "", "", "", !useBgcolor, "", "", "", ""},
-                new int[] {0, 0, 0, 70<<16|(timerSize-50), 0, 0, 0, 0, 80<<16|(opacity-20), 0, 0, 0},
-                new int[] {ST_NAVIGATION_POSITION, ST_APP_LANGUAGE, ST_TIMER_FONT, ST_TIMER_SIZE, ST_BACKGROUND_COLOR, ST_TEXT_COLOR, ST_BACKGROUND_IMAGE, ST_SHOW_BACKGROUND_IMAGE, ST_OPACITY, ST_BEST_TIME_COLOR, ST_WORST_TIME_COLOR, ST_BEST_AVERAGE_COLOR});
+                new int[] {0, 0, 0, 0, 2, 0, 0, 0, 1, 2, 0, 0, 0},
+                new Object[] {getResources().getStringArray(R.array.opt_navigation_position)[navigationPosition], getResources().getStringArray(R.array.opt_sidebar_website)[sidebarWebsiteMode], getResources().getStringArray(R.array.opt_app_language)[appLanguage], itemStr[8][timerFont], String.valueOf(timerSize), "", "", "", !useBgcolor, "", "", "", ""},
+                new int[] {0, 0, 0, 0, 70<<16|(timerSize-50), 0, 0, 0, 0, 80<<16|(opacity-20), 0, 0, 0},
+                new int[] {ST_NAVIGATION_POSITION, ST_SIDEBAR_WEBSITE, ST_APP_LANGUAGE, ST_TIMER_FONT, ST_TIMER_SIZE, ST_BACKGROUND_COLOR, ST_TEXT_COLOR, ST_BACKGROUND_IMAGE, ST_SHOW_BACKGROUND_IMAGE, ST_OPACITY, ST_BEST_TIME_COLOR, ST_WORST_TIME_COLOR, ST_BEST_AVERAGE_COLOR});
         Utils.addSection(headers, cells, getString(R.string.title_gesture), getResources().getStringArray(R.array.item_gesture),
                 new int[4], new Object[] {itemStr[15][swipeType[0]], itemStr[15][swipeType[1]], itemStr[15][swipeType[2]], itemStr[15][swipeType[3]]}, new int[4],
                 new int[] {ST_GESTURE_LEFT, ST_GESTURE_RIGHT, ST_GESTURE_UP, ST_GESTURE_DOWN});
@@ -924,33 +924,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 intent.putExtra(GanRobotActivity.EXTRA_PREFILL_SCRAMBLE, rawScramble);
                 startActivity(intent);
                 break;
-            case R.id.nav_algorithm:    //公式库
-                intent = new Intent(context, WebActivity.class);
-                String web = "https://www.speedcubedb.com/";
-                intent.putExtra("web", web);
-                intent.putExtra("title", "Speed Cube Database");
-                startActivity(intent);
+            case R.id.nav_algorithm:
+                openSidebarWebsite("https://www.speedcubedb.com/", "Speed Cube Database");
                 break;
-            case R.id.nav_algcubing: //alg.cubing
-                intent = new Intent(context, WebActivity.class);
-                web = "https://alg.cubing.net";
-                intent.putExtra("web", web);
-                intent.putExtra("title", "alg.cubing.net");
-                startActivity(intent);
+            case R.id.nav_algcubing:
+                openSidebarWebsite("https://alg.cubing.net", "alg.cubing.net");
                 break;
             case R.id.nav_wca:
-                intent = new Intent(context, WebActivity.class);
-                web = "https://www.worldcubeassociation.org/";
-                intent.putExtra("web", web);
-                intent.putExtra("title", "World Cube Association");
-                startActivity(intent);
+                openSidebarWebsite("https://www.worldcubeassociation.org/", "World Cube Association");
+                break;
+            case R.id.nav_cuberoot:
+                openSidebarWebsite("https://cuberoot.me/", "CubeRoot");
                 break;
             case R.id.nav_cubing:
-                intent = new Intent(context, WebActivity.class);
-                web = "https://cubingchina.com/";
-                intent.putExtra("web", web);
-                intent.putExtra("title", getString(R.string.menu_cubing));
-                startActivity(intent);
+                openSidebarWebsite("https://cubingchina.com/", getString(R.string.menu_cubing));
                 break;
             case R.id.nav_test:
                 //随机生成成绩
@@ -978,6 +965,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
         drawer.closeDrawer(GravityCompat.START);
         return true;
+    }
+
+    private void openSidebarWebsite(String url, String title) {
+        if (sidebarWebsiteMode == 1) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(context, R.string.sidebar_website_no_browser, Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Intent intent = new Intent(context, WebActivity.class);
+            intent.putExtra("web", url);
+            intent.putExtra("title", title);
+            startActivity(intent);
+        }
     }
 
     private void checkAppUpdate() {
@@ -3853,6 +3855,15 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                             stAdapter.setText(position, getResources().getStringArray(R.array.opt_navigation_position)[which]);
                             applyNavigationPosition();
                             navigationDialog.dismiss();
+                        }).setNegativeButton(R.string.btn_cancel, null).show();
+                break;
+            case ST_SIDEBAR_WEBSITE:
+                new AlertDialog.Builder(context)
+                        .setSingleChoiceItems(R.array.opt_sidebar_website, sidebarWebsiteMode, (websiteDialog, which) -> {
+                            sidebarWebsiteMode = which;
+                            setPref("sidebarweb", which);
+                            stAdapter.setText(position, getResources().getStringArray(R.array.opt_sidebar_website)[which]);
+                            websiteDialog.dismiss();
                         }).setNegativeButton(R.string.btn_cancel, null).show();
                 break;
             case ST_APP_LANGUAGE:    //应用语言
