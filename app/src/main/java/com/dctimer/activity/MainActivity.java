@@ -21,6 +21,8 @@ import android.hardware.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.core.app.ActivityCompat;
@@ -1248,9 +1250,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 try {
                     Uri uri = data.getData();
                     if (uri != null) {
-                        int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                         try {
-                            getContentResolver().takePersistableUriPermission(uri, takeFlags & Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         } catch (SecurityException ignored) { }
                         adjustBackground(uri.toString(), "", new BackgroundCrop(0.5f, 0.5f, 1));
                     }
@@ -6111,10 +6112,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void selectPic() {
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.setType("image/*");
-        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        startActivityForResult(i, REQUEST_BACKGROUND_IMAGE);
+        Intent intent = new ActivityResultContracts.PickVisualMedia().createIntent(this,
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+        startActivityForResult(intent, REQUEST_BACKGROUND_IMAGE);
     }
 }
