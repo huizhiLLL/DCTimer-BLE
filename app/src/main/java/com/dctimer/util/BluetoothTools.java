@@ -32,6 +32,7 @@ import static com.dctimer.APP.bleDeviceType;
 import static com.dctimer.APP.enterTime;
 
 public class BluetoothTools {
+    private static final String CONNECTED_DEVICES_PREFS = "connected_timing_devices";
     private static final String UUID_SUFFIX = "-0000-1000-8000-00805f9b34fb";
     public static final UUID SERVICE_UUID = UUID.fromString("0000180a" + UUID_SUFFIX);
     public static final UUID SERVICE_UUID_GAN = UUID.fromString("0000fff0" + UUID_SUFFIX);
@@ -338,6 +339,12 @@ public class BluetoothTools {
     @TargetApi(21)
     private void onDeviceFound(BluetoothDevice bluetoothDevice, ScanRecord scanRecord) {
         if (bluetoothDevice == null) return;
+        context.runOnUiThread(() -> {
+            if (mScanning) addScannedDevice(bluetoothDevice, scanRecord);
+        });
+    }
+
+    private void addScannedDevice(BluetoothDevice bluetoothDevice, ScanRecord scanRecord) {
         try {
             final String deviceName = bluetoothDevice.getName();
             final String deviceAddress = bluetoothDevice.getAddress();
@@ -361,6 +368,8 @@ public class BluetoothTools {
             Log.w("dct", "发现设备 " + deviceName);
             BLEDevice device = new BLEDevice(deviceName, deviceAddress);
             device.setType(deviceType);
+            device.setPreviouslyConnected(context.getSharedPreferences(CONNECTED_DEVICES_PREFS, 0)
+                    .getBoolean(deviceAddress, false));
             if (!TextUtils.isEmpty(protocolAddress)) {
                 device.setProtocolAddress(protocolAddress);
                 if (!protocolAddress.equalsIgnoreCase(deviceAddress)) {
@@ -368,13 +377,15 @@ public class BluetoothTools {
                 }
             }
             addressMap.add(deviceAddress);
-            cubeList.add(device);
-            context.runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    context.refreshCubeList(cubeList);
+            int insertAt = cubeList.size();
+            if (device.wasPreviouslyConnected()) {
+                insertAt = 0;
+                while (insertAt < cubeList.size() && cubeList.get(insertAt).wasPreviouslyConnected()) {
+                    insertAt++;
                 }
-            });
+            }
+            cubeList.add(insertAt, device);
+            context.refreshCubeList(cubeList);
         } catch (SecurityException e) {
             Log.e("dct", "读取扫描设备信息失败", e);
         }
@@ -653,6 +664,8 @@ public class BluetoothTools {
                             }
                         });
                         gatt.disconnect();
+                    } else {
+                        rememberConnectedDevice(gatt);
                     }
                 } else if (bleDeviceType == BLEDevice.TYPE_QIYI_TIMER) {
                     if (smartTimerProtocol == null || !smartTimerProtocol.start(gatt, service, gatt.getDevice().getName(), resolveProtocolAddress(gatt))) {
@@ -663,6 +676,8 @@ public class BluetoothTools {
                             }
                         });
                         gatt.disconnect();
+                    } else {
+                        rememberConnectedDevice(gatt);
                     }
                 }
             }
@@ -924,4 +939,9 @@ public class BluetoothTools {
             }
         }
     };
+
+    private void rememberConnectedDevice(BluetoothGatt gatt) {
+        context.getSharedPreferences(CONNECTED_DEVICES_PREFS, 0).edit()
+                .putBoolean(gatt.getDevice().getAddress(), true).apply();
+    }
 }

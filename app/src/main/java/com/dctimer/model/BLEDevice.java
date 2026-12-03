@@ -13,6 +13,7 @@ public class BLEDevice {
     private String protocolAddress;
     private int connected;
     private int type;
+    private boolean previouslyConnected;
 
     public BLEDevice(String name, String address) {
         this.name = name;
@@ -55,6 +56,14 @@ public class BLEDevice {
 
     public int getType() {
         return type;
+    }
+
+    public boolean wasPreviouslyConnected() {
+        return previouslyConnected;
+    }
+
+    public void setPreviouslyConnected(boolean previouslyConnected) {
+        this.previouslyConnected = previouslyConnected;
     }
 
     public void setType(int type) {

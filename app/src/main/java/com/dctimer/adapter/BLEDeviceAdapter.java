@@ -29,6 +29,7 @@ public class BLEDeviceAdapter extends RecyclerView.Adapter<BLEDeviceAdapter.View
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         View item;
+        View content;
         TextView tvName;
         TextView tvStatus;
         ProgressBar progress;
@@ -36,6 +37,7 @@ public class BLEDeviceAdapter extends RecyclerView.Adapter<BLEDeviceAdapter.View
         private ViewHolder(View view) {
             super(view);
             item = view;
+            content = view.findViewById(R.id.device_content);
             tvName = view.findViewById(R.id.tv_name);
             tvStatus = view.findViewById(R.id.tv_status);
             progress = view.findViewById(R.id.progress);
@@ -51,7 +53,7 @@ public class BLEDeviceAdapter extends RecyclerView.Adapter<BLEDeviceAdapter.View
             @Override
             public void onClick(View view) {
                 int pos = holder.getAdapterPosition();
-                context.connectBleDevice(pos);
+                if (pos != RecyclerView.NO_POSITION) context.connectBleDevice(pos);
             }
         });
         return holder;
@@ -60,6 +62,7 @@ public class BLEDeviceAdapter extends RecyclerView.Adapter<BLEDeviceAdapter.View
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int i) {
         BLEDevice cube = list.get(i);
+        holder.content.setBackgroundColor(cube.wasPreviouslyConnected() ? 0x10448AFF : 0x00000000);
         holder.tvName.setText(cube.getName());
         int connect = cube.getConnected();
         if (connect == 0) {

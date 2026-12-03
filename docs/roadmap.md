@@ -46,7 +46,7 @@
 
 - 智能魔方协议当前覆盖 `MoYu32`、`QiYi / Tornado V4`、`GAN v2 / v3 / v4`。
 - 新协议统一收口到 `SmartCubeProtocol`。
-- BLE 扫描弹窗以扫描结果直列和连接阶段自动识别为准。
+- BLE 扫描弹窗以扫描结果直列和连接阶段自动识别为准，曾连接的计时设备优先显示。
 - 智能魔方状态展示以自定义 3D 渲染控件为主。
 - 打乱流程以“打乱进度提示 + 偏离纠错 + READY 等待首转”为准，不回退到连接后直接起表。
 - `3阶 CFOP` 与 `3阶 Roux` 专项训练作为独立真实分组追加在末尾，打乱选择 UI 单独映射到普通 `3阶` 后展示；`3阶 CFOP` 当前显示为 `F2L / OLL / PLL / 顶层 / CLL / ELL / COLL / EOCP / 2GLL / OLLCP / ZZLL / ZBLS / ZBLL`，`3阶 Roux` 当前包含 `CMLL / LSE / L10P`，不包含 WCA 子项。
