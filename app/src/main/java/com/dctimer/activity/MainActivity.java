@@ -665,6 +665,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         int tvHeight = (int) (dm.heightPixels - 76 * dpi) / 2;
         tvScramble.setHeight(tvHeight);
+        updateScramblePadding();
         showScramble();
         if (!useBgcolor) try {
             setBackground();
@@ -4784,6 +4785,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     public void setTimerSize() {
         tvTimer.setTextSize(timerSize);
+        updateScramblePadding();
         applyStatsTextSize();
         if (smartCubeImmersiveLayoutActive) {
             applySmartCubeImmersivePhaseTextSize();
@@ -4827,6 +4829,16 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 tvMulPhase.setTypeface(Typeface.createFromAsset(getAssets(), "lcd.ttf"));
                 break;
         }
+        updateScramblePadding();
+    }
+
+    private void updateScramblePadding() {
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        int bottom = landscape
+                ? (int) Math.ceil(tvTimer.getPaint().getFontSpacing() / 2f) + APP.getPixel(8)
+                : APP.getPixel(32);
+        tvScramble.setPadding(tvScramble.getPaddingLeft(), tvScramble.getPaddingTop(),
+                tvScramble.getPaddingRight(), bottom);
     }
 
     private void setScrambleFont() {    //设置打乱字体

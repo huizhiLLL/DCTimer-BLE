@@ -214,7 +214,7 @@ public class Scrambler {
 
     public String getScrambleWithHint(boolean landscape) {
         if (scramble == null) return "error";
-        if (landscape) return scramble.replace("\n", " ") + hint;
+        if (landscape) return scramble.replace("\n", " ") + hint.replaceFirst("^\\n+", "\n");
         return scramble + hint;
     }
 
