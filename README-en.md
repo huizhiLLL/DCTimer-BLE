@@ -36,12 +36,12 @@
 
 ## Features
 
-- Compatible with mainstream smart cube brands
+- Supports GAN, MoYu and QiYi smart cubes, the QiYi Smart Timer, and GAN Robot v2
 - Supports CFOP/Roux solve reconstruction and dedicated training modes
   - CFOP: F2L/OLL/PLL/Last Layer/CLL/ELL/COLL/EOCP/2GLL/OLLCP/ZZLL/ZBLS/ZBLL
   - Roux: CMLL/LSE/L10P
-- Draggable real-time 3D smart cube rendering and gyroscope-following view (currently MoYu only)
-- Carefully optimized smart scramble guidance and correction flow
+- Live 3D cube with gyroscope support and gyroscope-based solve reconstruction to reflect the actual solve
+- Easy-to-use scramble guidance and correction
 - Fast connection, with no manual MAC address entry required. From app launch to connected, it usually takes only 2-4 seconds
 
 ## Support
@@ -50,6 +50,7 @@
 - `QYSC` / `Tornado V4` (QiYi smart cube and Tornado series)
 - `GAN` (`v2 / v3 / v4`) (GAN smart cube)
 - `QiYi Smart Timer` (QiYi smart timer)
+- `GAN Robot v2`
 
 ## New / Improved
 
@@ -58,7 +59,7 @@
 - PB history markers and sorting in the solve list
 - Maple Leaf scramble and FTO scramble state rendering
 - Clock scramble state rendering adapted to the new WCA rules
-- Database import/export, scramble import/export, and background image selection have been migrated to the system document picker
+- Database and scramble import/export use the system document picker; background image selection uses the system photo picker when available
 - Upgraded to `AndroidX / AGP 8.9.2 / Gradle 8.11.1 / targetSdk 35`
 
 ## Acknowledgements
@@ -68,6 +69,7 @@
 - [smartcube-web-bluetooth](https://github.com/poliva/smartcube-web-bluetooth): smart cube protocol reference
 - [qiyi_smartcube_protocol](https://codeberg.org/Flying-Toast/qiyi_smartcube_protocol): smart cube protocol reference
 - [CubicTimer](https://github.com/hato-ya/CubicTimer): QiYi Smart Timer protocol reference
+- [DCTimer2.0](https://gitee.com/andersgong/DCTimer): Maple Leaf scramble state rendering reference
 - [Miaoyan](https://miaoyan.app): official website design reference
 - [Codex](https://github.com/codex): development partner
 
