@@ -1,7 +1,7 @@
 {
-  "versionCode": 242,
-  "versionName": "2.4.2",
+  "versionCode": 245,
+  "versionName": "2.4.3",
   "releaseUrl": "https://dctimer.huizhi.ink/",
-  "apkUrl": "https://dctimer.huizhi.ink/assets/DCTimer-BLE-v2.4.2.apk",
+  "apkUrl": "https://dctimer.huizhi.ink/assets/DCTimer-BLE-v2.4.3.apk",
   "notes": "- 修复了正常计时下历史智能魔方记录解法未显示的问题"
 }
