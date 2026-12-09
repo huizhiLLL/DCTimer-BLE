@@ -3,5 +3,5 @@
   "versionName": "2.4.3",
   "releaseUrl": "https://dctimer.huizhi.ink/",
   "apkUrl": "https://dctimer.huizhi.ink/assets/DCTimer-BLE-v2.4.3.apk",
-  "notes": "- 修复了正常计时下历史智能魔方记录解法未显示的问题"
+  "notes": "- 连接列表中置顶标记连接过的设备\n- 移除 Android 12及以上不必要的 BLE 定位权限申请\n- 侧边栏网站跳转调整增加“默认浏览器”的设置项\n- 横屏下字体大小与间隔的表现优化\n- 修复部分机型下背景图未铺满\n- 图片选择使用系统照片选择器"
 }
